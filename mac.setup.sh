@@ -18,6 +18,9 @@ fi
 # install GNU Stow
 brew install stow
 
+# install jq (used below to edit ~/.claude/settings.json)
+brew install jq
+
 # install fzf
 brew install fzf
 brew install zoxide
@@ -43,6 +46,16 @@ brew install --cask obsidian
 brew install --cask iterm2
 brew install --cask alt-tab
 
+# load the iTerm settings snapshot (profiles, Claude Code workgroup triggers, key bindings).
+# iTerm overwrites its prefs on quit, so only import while it is not running;
+# if you are running this from iTerm, quit it and run the import from Terminal.app.
+if pgrep -xq iTerm2; then
+    echo "iTerm is running; skipped settings import. From Terminal.app run:"
+    echo "  defaults import com.googlecode.iterm2 ~/dotfiles/iterm2/com.googlecode.iterm2.plist"
+else
+    defaults import com.googlecode.iterm2 ./iterm2/com.googlecode.iterm2.plist
+fi
+
 # Vertex ai bits
 brew install --cask gcloud-cli
 
@@ -53,3 +66,14 @@ curl -fsSL https://claude.ai/install.sh | bash
 # copilot's default "github" theme already does this, so it needs no config
 mkdir -p ~/.claude && [ -f ~/.claude/settings.json ] || echo '{}' > ~/.claude/settings.json
 jq '.theme = "auto"' ~/.claude/settings.json > ~/.claude/settings.json.tmp && mv ~/.claude/settings.json.tmp ~/.claude/settings.json
+
+# iTerm Claude Code integration: Claude reports its status to iTerm through
+# iTerm's bundled cc-status script. These are the same hooks iTerm installs when
+# you enable the integration; adding them here is safe to re-run (no duplicates).
+mkdir -p ~/.config/iterm2
+ln -sfn /Applications/iTerm.app/Contents/Resources/utilities/cc-status ~/.config/iterm2/cc-status
+jq --arg cmd "$HOME/.config/iterm2/cc-status" '
+  reduce ("Notification","PermissionRequest","PreToolUse","PostToolUse","SessionStart","SessionEnd","Stop","StopFailure","SubagentStop","UserPromptSubmit") as $e (.;
+    if any(.hooks[$e][]?.hooks[]?; .command == $cmd) then .
+    else .hooks[$e] += [{"hooks": [{"type": "command", "command": $cmd}]}] end)
+' ~/.claude/settings.json > ~/.claude/settings.json.tmp && mv ~/.claude/settings.json.tmp ~/.claude/settings.json
