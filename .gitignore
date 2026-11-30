@@ -6,3 +6,9 @@
 # never commit SSH keys; only the SSH config is tracked
 .ssh/*
 !.ssh/config
+
+# Herdr writes these itself (type files, editor config, validation errors);
+# only track the settings, keys, layouts, mods and themes we own
+.config/herdr-app/**/jsconfig.json
+.config/herdr-app/**/*.d.ts
+.config/herdr-app/**/*.error

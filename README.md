@@ -86,6 +86,31 @@ stow --delete --target="$HOME" .
 4. Document any special setup requirements for specific configurations
 5. use `.local.**` for files you may want to symlink but don't want to commit up
 
+## Herdr
+
+Herdr keeps its config in `~/.config/herdr-app/`, but rewrites most of that
+folder itself (its shipped layouts and mods, `AGENTS.md`, type files, state).
+Only the files we own live here, under `.config/herdr-app/`:
+
+- `settings.json` and `keys.json` (Herdr writes zoom and settings changes
+  through the symlink, so they show up in `git diff`)
+- our own layouts, mods and themes, when we add them
+
+Stow links each file into the real `~/.config/herdr-app/` folder. Herdr
+recreates a missing `settings.json` or `keys.json` right away, so on a new
+machine where it has already run, use `--adopt` after checking that the
+files match:
+
+```bash
+stow --adopt --verbose --target="$HOME" .
+git diff   # adopt overwrote the repo copies with the machine's files; restore any you don't want
+```
+
+To add a layout or mod, create it in `.config/herdr-app/layouts/` or
+`.config/herdr-app/mods/<name>/` and run stow again. Don't track Herdr's
+shipped layouts and mods: it replaces them on every start. Clone one instead
+(`herdr-app do mod.clone '{"name":"files","as":"my-files"}'`) and move the clone here.
+
 ## TODO
 
 - [ ] Try porting over to the XDG directory structure
@@ -109,6 +134,7 @@ stow --delete --target="$HOME" .
   - [x] Pick a plugin manager or home roll one
 - [x] Claude Code / Copilot CLI follow the light / dark iTerm profile
 - [x] gitignore'ed local file integration
+- [x] Track Herdr settings and keys
 
 ## License
 
