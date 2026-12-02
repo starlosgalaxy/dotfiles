@@ -10,6 +10,9 @@ alias cp='cp -i'
 alias mv='mv -i'
 alias rm='rm -i'
 
+#alias cursor to code
+alias cursor="code"
+
 
 # Other OS specific aliases
 case "$(uname -s)" in

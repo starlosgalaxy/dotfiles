@@ -13,3 +13,11 @@ export NVM_DIR="$HOME/.nvm"
 if [ -f ~/zsh/.config/exports.local.zsh ]; then
 	source ~/zsh/.config/exports.local.zsh
 fi
+
+# python
+export PYENV_ROOT="$HOME/.pyenv"
+[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+eval "$(pyenv init - zsh)"
+# echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.zshrc
+# echo '[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"' >> ~/.zshrc
+# echo 'eval "$(pyenv init - zsh)"' >> ~/.zshrc
