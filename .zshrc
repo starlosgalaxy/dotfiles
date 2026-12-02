@@ -75,6 +75,11 @@ zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -AG --color $realpath'
 # Aliases
 source ~/zsh/.config/aliases.zsh
 
+# Scripts
+export PATH="$HOME/zsh/.config/scripts:$PATH"
+compdef '_files -g "*.pdf"' pdf2pages duplex-shift
+compdef '_files -g "*.pdf *.png *.jpg *.jpeg"' trimCricutPage
+
 # Shell integrations
 eval "$(fzf --zsh)"
 

@@ -1,0 +1,15 @@
+#!/usr/bin/env zsh
+# Render each page of a PDF to a 720 dpi PNG (needs ImageMagick).
+input="$1"
+base="${input%.pdf}"
+pages=$(magick identify "$input" | wc -l)
+
+if (( pages == 1 )); then
+  echo "Single page detected, processing..."
+  magick -monitor -density 720 "$input" "${base}.png"
+else
+  for ((i=0; i<pages; i++)); do
+    echo "Processing page $((i+1)) of $pages..."
+    magick -monitor -density 720 "${input}[$i]" "${base}-page-$((i+1)).png"
+  done
+fi

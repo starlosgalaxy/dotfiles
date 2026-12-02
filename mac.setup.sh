@@ -29,5 +29,8 @@ mkdir -p ~/Library/Fonts/Operator-Mono && find ./fonts/Operator-Mono -maxdepth 1
 
 mkdir -p ~/Library/Fonts/Operator-Mono-Nerd-Font && find ./fonts/Operator-Mono-Nerd-Font -maxdepth 1 -name "*.otf" -print0 | xargs -0 -I {} cp {} ~/Library/Fonts/Operator-Mono-Nerd-Font/
 
+# python deps for scripts in ~/zsh/.config/scripts
+python3 -m pip install pypdf # duplex-shift
+
 # some useful mac tools
 brew install --cask notunes # stops apple music from launching when play is pressed
