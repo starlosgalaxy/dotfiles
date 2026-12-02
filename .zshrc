@@ -9,6 +9,7 @@ fi
 if [ -f /opt/homebrew/bin/brew ]; then
     # this is for loading brew in macos
     eval "$(/opt/homebrew/bin/brew shellenv)"
+  fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
 fi
 
 # Zinit Data Directory Setup to store zinit and plugins
@@ -35,7 +36,6 @@ zinit light Aloxaf/fzf-tab
 # Add in snippits
 zinit snippet OMZP::git
 zinit snippet OMZP::sudo
-zinit snippet OMZP::docker
 zinit snippet OMZP::kubectl
 zinit snippet OMZP::command-not-found
 
@@ -76,9 +76,10 @@ zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -AG --color $realpath'
 source ~/zsh/.config/aliases.zsh
 
 # Scripts
-export PATH="$HOME/zsh/.config/scripts:$PATH"
-compdef '_files -g "*.pdf"' pdf2pages duplex-shift
-compdef '_files -g "*.pdf *.png *.jpg *.jpeg"' trimCricutPage
+
+source ~/zsh/.config/scripts.zsh
 
 # Shell integrations
 eval "$(fzf --zsh)"
+export PATH="$HOME/.local/bin:$PATH"
+eval "$(zoxide init zsh)"
