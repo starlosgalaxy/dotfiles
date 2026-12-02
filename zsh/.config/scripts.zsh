@@ -1,7 +1,27 @@
 # standalone scripts live in ~/zsh/.config/scripts
 export PATH="$HOME/zsh/.config/scripts:$PATH"
-compdef '_files -g "*.pdf"' pdf2pages duplex-shift
-compdef '_files -g "*.pdf *.png *.jpg *.jpeg"' trimCricutPage
+
+_duplex-shift() {
+	_arguments -s \
+		'(- *)'{-h,--help}'[show help]' \
+		'--x=[X offset in mm, back to the RIGHT of front = +]:offset in mm' \
+		'--y=[Y offset in mm, back ABOVE front = +]:offset in mm' \
+		'--pages=[pages that are card backs]:pages (or a range like 2-10,14):((even\:"pages 2, 4, 6... (default)" odd\:"pages 1, 3, 5..." all\:"every page"))' \
+		'--flip=[edge the sheet is flipped on]:edge:((long\:"long edge (default)" short\:"short edge"))' \
+		'(-o --out)'{-o,--out}'[output file (default <name>-shifted.pdf)]:output PDF:_files -g "*.pdf"' \
+		'1:proxy PDF:_files -g "*.pdf"'
+}
+compdef _duplex-shift duplex-shift
+
+_pdf2pages() {
+	_arguments '(- *)'{-h,--help}'[show help]' '1:PDF to render as 720 dpi PNGs:_files -g "*.pdf"'
+}
+compdef _pdf2pages pdf2pages
+
+_trimCricutPage() {
+	_arguments '(- *)'{-h,--help}'[show help]' '1:Cricut page to trim:_files -g "*.pdf *.png *.jpg *.jpeg"'
+}
+compdef _trimCricutPage trimCricutPage
 
 itab() {
 	local branch

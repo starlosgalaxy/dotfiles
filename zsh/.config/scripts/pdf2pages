@@ -1,5 +1,10 @@
 #!/usr/bin/env zsh
 # Render each page of a PDF to a 720 dpi PNG (needs ImageMagick).
+if [[ -z $1 || $1 == -h || $1 == --help ]]; then
+  print "usage: pdf2pages <file.pdf>\nWrites <file>.png, or <file>-page-N.png for each page."
+  [[ -n $1 ]]; exit
+fi
+
 input="$1"
 base="${input%.pdf}"
 pages=$(magick identify "$input" | wc -l)

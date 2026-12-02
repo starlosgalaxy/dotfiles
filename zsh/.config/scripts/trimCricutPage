@@ -1,5 +1,10 @@
 #!/usr/bin/env zsh
 # Trim the blank border off a Cricut page and save it as a 720 dpi PNG (needs ImageMagick).
+if [[ -z $1 || $1 == -h || $1 == --help ]]; then
+  print "usage: trimCricutPage <file.pdf|png|jpg>\nWrites <file>-processed.png with the blank border trimmed."
+  [[ -n $1 ]]; exit
+fi
+
 input="$1"
 base="${input%.*}"
 echo "Processing Cricut Page"
