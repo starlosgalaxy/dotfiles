@@ -15,6 +15,9 @@ alias g-clear-local='git branch | grep -v -E "dev|main|master" | xargs git branc
 alias /iterm-light='iterm-profile iterm-profile-light'
 alias /iterm-dark='iterm-profile iterm-profile-base'
 
+#alias cursor to code
+alias cursor="code"
+
 
 # Other OS specific aliases
 case "$(uname -s)" in

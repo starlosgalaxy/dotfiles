@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Shift the card-BACK pages of a proxy PDF to cancel your printer's duplex offset.
+
+Measure the offset with duplex-calibration-*.pdf (front facing you, right/up = +),
+then run, for example:
+
+    python duplex_shift.py proxies.pdf --x 1.5 --y -0.5
+
+This writes proxies-shifted.pdf with the back pages (2, 4, 6... by default) moved
+so they land on top of the fronts. Fronts are left untouched.
+Needs:  pip install pypdf
+"""
+import argparse
+import sys
+from pathlib import Path
+
+from pypdf import PdfReader, PdfWriter, Transformation
+
+MM = 72 / 25.4
+
+
+def parse_pages(spec, n):
+    if spec == "even":
+        return set(range(1, n, 2))          # 0-based indexes of pages 2, 4, 6...
+    if spec == "odd":
+        return set(range(0, n, 2))
+    if spec == "all":
+        return set(range(n))
+    out = set()
+    for part in spec.split(","):
+        a, _, b = part.strip().partition("-")
+        for p in range(int(a), int(b or a) + 1):
+            if not 1 <= p <= n:
+                sys.exit(f"page {p} is outside 1..{n}")
+            out.add(p - 1)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("pdf")
+    ap.add_argument("--x", type=float, default=0.0, help="measured X offset in mm (back to the RIGHT of front = +)")
+    ap.add_argument("--y", type=float, default=0.0, help="measured Y offset in mm (back ABOVE front = +)")
+    ap.add_argument("--pages", default="even", help='which pages are backs: "even" (default), "odd", "all", or e.g. "2-10,14"')
+    ap.add_argument("--flip", choices=["long", "short"], default="long", help="edge you flip the sheet on (default long)")
+    ap.add_argument("-o", "--out", help="output file (default <name>-shifted.pdf)")
+    a = ap.parse_args()
+
+    # The back is seen mirrored through the paper, so convert the front-view
+    # offset into a move in the back page's own coordinates.
+    if a.flip == "long":      # left/right mirrored
+        tx, ty = a.x, -a.y
+    else:                     # top/bottom mirrored
+        tx, ty = -a.x, a.y
+
+    reader = PdfReader(a.pdf)
+    targets = parse_pages(a.pages, len(reader.pages))
+    writer = PdfWriter()
+    for i, page in enumerate(reader.pages):
+        if i in targets:
+            rot = page.rotation % 360
+            # pages with a /Rotate flag: apply the shift in the visible orientation
+            vx, vy = {0: (tx, ty), 90: (ty, -tx), 180: (-tx, -ty), 270: (-ty, tx)}[rot]
+            page.add_transformation(Transformation().translate(vx * MM, vy * MM))
+        writer.add_page(page)
+    out = a.out or str(Path(a.pdf).with_name(Path(a.pdf).stem + "-shifted.pdf"))
+    with open(out, "wb") as f:
+        writer.write(f)
+    print(f"Shifted {len(targets)} page(s) by X={a.x:+g} mm, Y={a.y:+g} mm (as seen from the front) -> {out}")
+
+
+if __name__ == "__main__":
+    main()
