@@ -5,6 +5,10 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
+# keep only the first copy of each PATH / fpath entry, so re-sourcing
+# or nested shells (tmux, VS Code terminals) don't pile up duplicates
+typeset -U path PATH fpath FPATH
+
 # load brew may not need
 if [ -f /opt/homebrew/bin/brew ]; then
     # this is for loading brew in macos
